@@ -102,7 +102,7 @@ impl QuickshotApp {
 
         let _ = save_config(&new_cfg);
         let _ = self.tray.icon.set_tooltip(Some(format!(
-            "Quickshot ({}) â€” Click to capture",
+            "Quickshot ({}) — Click to capture",
             new_cfg.hotkey.display()
         )));
         self.config = new_cfg;

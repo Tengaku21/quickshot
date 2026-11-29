@@ -30,7 +30,7 @@ pub fn notify_screenshot_saved(path: &Path, copied_to_clipboard: bool) {
         .unwrap_or_else(|| path.to_string_lossy().to_string());
 
     let line2 = if copied_to_clipboard {
-        "Saved & copied to clipboard â€” Click to show in folder"
+        "Saved & copied to clipboard — Click to show in folder"
     } else {
         "Click to show in folder"
     };

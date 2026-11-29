@@ -154,7 +154,7 @@ impl OverlaySession {
                 }
             }
 
-            let badge = format!("{} Ã— {}", sel.width(), sel.height());
+            let badge = format!("{} × {}", sel.width(), sel.height());
             let (badge_w, badge_h) = pill_text_size(&badge, 13.0, scale);
             let margin = (8.0 * scale).round() as i32;
             let badge_gap = (4.0 * scale).round() as i32;
@@ -190,9 +190,9 @@ impl OverlaySession {
                 if let Some(label) = self.hovered_label {
                     let tooltip = if self.hovered_action == Some(crate::editor::ToolbarAction::Tool(crate::core::structs::Tool::Rectangle)) {
                         if self.rect_filled {
-                            "Rectangle (Filled â€” click for outline)"
+                            "Rectangle (Filled — click for outline)"
                         } else {
-                            "Rectangle (Outline â€” click to fill)"
+                            "Rectangle (Outline — click to fill)"
                         }
                     } else {
                         label
@@ -210,7 +210,7 @@ impl OverlaySession {
             }
         } else {
             let scale = self.screen.primary_scale_factor();
-            let hint = "Drag to select area  â€¢  Esc to cancel";
+            let hint = "Drag to select area  •  Esc to cancel";
             let (pw, _) = pill_text_size(hint, 13.5, scale);
             let p = self.screen.primary_rect;
             let hx = p.left + (p.width() - pw as i32) / 2;

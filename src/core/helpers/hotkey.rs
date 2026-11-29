@@ -30,7 +30,7 @@ pub fn to_global_hotkey(spec: &HotkeySpec) -> Result<HotKey, String> {
     Ok(HotKey::new(modifiers, code))
 }
 
-/// Resolve a typed character (e.g. `'#'`, `'+'`, `'Ã¤'`) on the user's active Windows keyboard layout
+/// Resolve a typed character (e.g. `'#'`, `'+'`, `'ä'`) on the user's active Windows keyboard layout
 /// to the `global_hotkey::hotkey::Code` name that maps to that exact Windows `VK_*` code.
 #[cfg(windows)]
 pub fn char_to_layout_code_name(ch: char) -> Option<&'static str> {

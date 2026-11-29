@@ -17,7 +17,7 @@ pub fn build_tray(hotkey_label: &str) -> Result<TrayController, String> {
     let _ = menu.append(&item_exit);
 
     let icon = create_tray_icon()?;
-    let tooltip = format!("Quickshot ({hotkey_label}) â€” Click to capture");
+    let tooltip = format!("Quickshot ({hotkey_label}) — Click to capture");
 
     let tray = TrayIconBuilder::new()
         .with_menu(Box::new(menu))
