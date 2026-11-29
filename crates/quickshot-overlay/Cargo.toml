@@ -1,0 +1,12 @@
+[package]
+name = "quickshot-overlay"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+image.workspace = true
+quickshot-capture = { path = "../quickshot-capture" }
+quickshot-core = { path = "../quickshot-core" }
+quickshot-editor = { path = "../quickshot-editor" }
+tiny-skia.workspace = true
+winit.workspace = true

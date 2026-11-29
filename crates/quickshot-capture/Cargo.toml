@@ -1,0 +1,14 @@
+[package]
+name = "quickshot-capture"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+arboard.workspace = true
+chrono.workspace = true
+image.workspace = true
+open.workspace = true
+quickshot-core = { path = "../quickshot-core" }
+tauri-winrt-notification.workspace = true
+winreg.workspace = true
+xcap.workspace = true

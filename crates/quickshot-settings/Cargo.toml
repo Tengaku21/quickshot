@@ -1,0 +1,11 @@
+[package]
+name = "quickshot-settings"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+quickshot-capture = { path = "../quickshot-capture" }
+quickshot-core = { path = "../quickshot-core" }
+rfd.workspace = true
+tiny-skia.workspace = true
+winit.workspace = true

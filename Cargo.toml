@@ -1,0 +1,56 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/quickshot-core",
+    "crates/quickshot-capture",
+    "crates/quickshot-editor",
+    "crates/quickshot-overlay",
+    "crates/quickshot-settings",
+    "crates/quickshot-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+ab_glyph = "0.2"
+arboard = "3"
+chrono = "0.4"
+directories = "6"
+global-hotkey = "0.6"
+image = { version = "0.25", default-features = false, features = ["png"] }
+open = "5"
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+single-instance = "0.3"
+softbuffer = "0.4"
+tauri-winrt-notification = "0.7"
+tiny-skia = "0.11"
+toml = "0.8"
+tray-icon = "0.19"
+winit = "0.30"
+winreg = "0.55"
+xcap = "0.4"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+opt-level = "s"
+
+[profile.release.package.tiny-skia]
+opt-level = 3
+
+[profile.release.package.quickshot-core]
+opt-level = 3
+
+[profile.release.package.quickshot-overlay]
+opt-level = 3
+
+[profile.release.package.quickshot-capture]
+opt-level = 3
+
+[profile.release.package.xcap]
+opt-level = 3
