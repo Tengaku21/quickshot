@@ -2,9 +2,18 @@ use crate::core::structs::{
     Annotation, COLOR_PALETTE, CapturedScreen, Config, ResizeHandle, Selection, Tool,
 };
 use crate::editor::{ToolbarAction, ToolbarLayout};
+use image::RgbaImage;
 
 pub const HANDLE_HIT_PX: i32 = 10;
 pub const STROKE_WIDTHS: [f32; 3] = [2.5, 4.5, 8.0];
+
+pub struct CommittedCache {
+    pub rect: Selection,
+    pub rev: u64,
+    pub rgba: RgbaImage,
+    pub u32_buf: Vec<u32>,
+    pub scratch: RgbaImage,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DragMode {
@@ -40,6 +49,8 @@ pub struct OverlaySession {
     pub rect_filled: bool,
 
     pub annotations: Vec<Annotation>,
+    pub annotations_rev: u64,
+    pub committed_cache: Option<CommittedCache>,
     pub in_progress: Option<Annotation>,
     pub active_text: Option<Annotation>,
     pub hovered_action: Option<ToolbarAction>,
@@ -75,6 +86,8 @@ impl OverlaySession {
             stroke_idx: 1,
             rect_filled: false,
             annotations: Vec::new(),
+            annotations_rev: 0,
+            committed_cache: None,
             in_progress: None,
             active_text: None,
             hovered_action: None,
@@ -127,6 +140,7 @@ impl OverlaySession {
             if let Annotation::Text { ref text, .. } = ann {
                 if !text.trim().is_empty() {
                     self.annotations.push(ann);
+                    self.annotations_rev += 1;
                 }
             }
         }

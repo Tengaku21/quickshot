@@ -80,6 +80,7 @@ impl OverlaySession {
         }
 
         self.annotations.clear();
+        self.annotations_rev += 1;
         self.active_text = None;
         self.drag_mode = DragMode::Creating { anchor_x: x, anchor_y: y };
         self.selection = Some(Selection::normalized(x, y, x, y));
@@ -130,6 +131,7 @@ impl OverlaySession {
         if self.drag_mode == DragMode::Annotating {
             if let Some(ann) = self.in_progress.take() {
                 self.annotations.push(ann);
+                self.annotations_rev += 1;
             }
         }
         if self.selection.is_some_and(|s| !s.is_valid()) {
@@ -182,7 +184,9 @@ impl OverlaySession {
             if let Key::Character(ch) = key {
                 match ch.to_lowercase().as_str() {
                     "z" => {
-                        self.annotations.pop();
+                        if self.annotations.pop().is_some() {
+                            self.annotations_rev += 1;
+                        }
                         return false;
                     }
                     "c" => return self.action_copy(),
@@ -222,8 +226,8 @@ impl OverlaySession {
             ToolbarAction::Undo => {
                 if self.active_text.is_some() {
                     self.active_text = None;
-                } else {
-                    self.annotations.pop();
+                } else if self.annotations.pop().is_some() {
+                    self.annotations_rev += 1;
                 }
                 false
             }

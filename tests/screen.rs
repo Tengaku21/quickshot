@@ -45,7 +45,6 @@ fn selection_move_and_resize_clamp_to_bounds() {
     let resized = sel.resized(ResizeHandle::SE, 1500, 900, 1000, 800);
     assert_eq!(resized, Selection { left: 100, top: 100, right: 1000, bottom: 800 });
 
-    // Dragging NW past SE normalizes cleanly
     let flipped = sel.resized(ResizeHandle::NW, 400, 350, 1000, 800);
     assert_eq!(flipped, Selection { left: 300, top: 250, right: 400, bottom: 350 });
 }
@@ -60,7 +59,6 @@ fn resolves_per_monitor_scale_factor() {
         screen.scale_factor_for_selection(Selection { left: 2000, top: 100, right: 2600, bottom: 500 }),
         2.0
     );
-    // Straddling selection picks the monitor with the larger overlap area
     assert_eq!(
         screen.scale_factor_for_selection(Selection { left: 1800, top: 100, right: 2400, bottom: 500 }),
         2.0

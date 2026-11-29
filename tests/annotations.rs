@@ -39,7 +39,6 @@ fn renders_vector_annotations_onto_image() {
 
     render_annotations_onto_image(&mut img, 0.0, 0.0, &annotations, None, None);
     assert_ne!(img.as_raw(), before.as_raw());
-    // Center of filled green rectangle should be painted green
     assert_eq!(*img.get_pixel(140, 50), Rgba([34, 197, 94, 255]));
 }
 
@@ -61,9 +60,7 @@ fn blur_only_modifies_selected_region() {
     };
     render_annotations_onto_image(&mut img, 0.0, 0.0, &[blur], None, None);
 
-    // Outside blur region stays untouched
     assert_eq!(*img.get_pixel(5, 5), original_corner);
-    // Inside blur region, checkerboard averages toward gray
     let px = img.get_pixel(45, 45);
     assert!(px[0] > 80 && px[0] < 180);
 }

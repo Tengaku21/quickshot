@@ -21,7 +21,6 @@ fn toolbar_scales_with_dpi_and_renders() {
 
 #[test]
 fn toolbar_hit_tests_buttons_and_clamps_to_screen() {
-    // Selection near the bottom-left edge should keep the toolbar inside screen bounds
     let tb = ToolbarLayout::compute(10, 80, 1070, 1920, 1080, 1.0);
     assert!(tb.bar_x >= 0);
     assert!(tb.bar_y >= 0);

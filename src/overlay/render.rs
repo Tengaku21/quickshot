@@ -1,10 +1,11 @@
-use crate::overlay::structs::{DragMode, OverlaySession};
-use image::imageops;
 use crate::core::helpers::draw::{
     blit_premul_rgba_to_u32, draw_rounded_rect, draw_text_rgba, fill_rect_u32, measure_text_width,
     rgba_to_softbuffer,
 };
+use crate::core::structs::Selection;
 use crate::editor::render_annotations_onto_image;
+use crate::overlay::structs::{CommittedCache, DragMode, OverlaySession};
+use image::imageops;
 use tiny_skia::{Color, Pixmap};
 
 const BORDER_BLUE: u32 = 0x003B82F6;
@@ -12,6 +13,42 @@ const HANDLE_BLUE: u32 = 0x002563EB;
 const WHITE: u32 = 0x00FFFFFF;
 
 impl OverlaySession {
+    fn ensure_committed_cache(&mut self, rect: Selection) {
+        if self
+            .committed_cache
+            .as_ref()
+            .is_some_and(|c| c.rect == rect && c.rev == self.annotations_rev)
+        {
+            return;
+        }
+        let sw = rect.width() as u32;
+        let sh = rect.height() as u32;
+        let mut rgba =
+            imageops::crop_imm(&self.screen.image, rect.left as u32, rect.top as u32, sw, sh)
+                .to_image();
+        if !self.annotations.is_empty() {
+            render_annotations_onto_image(
+                &mut rgba,
+                rect.left as f32,
+                rect.top as f32,
+                &self.annotations,
+                None,
+                None,
+            );
+        }
+        let mut u32_buf = vec![0u32; (sw as usize) * (sh as usize)];
+        rgba_to_softbuffer(rgba.as_raw(), &mut u32_buf);
+        let scratch = rgba.clone();
+
+        self.committed_cache = Some(CommittedCache {
+            rect,
+            rev: self.annotations_rev,
+            rgba,
+            u32_buf,
+            scratch,
+        });
+    }
+
     pub fn render_into(&mut self, dst_u32: &mut [u32]) {
         let w = self.screen.width() as i32;
         let h = self.screen.height() as i32;
@@ -41,28 +78,43 @@ impl OverlaySession {
                         }
                     }
                 } else {
-                    let mut cropped =
-                        imageops::crop_imm(&self.screen.image, l as u32, t as u32, sw, sh)
-                            .to_image();
-                    render_annotations_onto_image(
-                        &mut cropped,
-                        l as f32,
-                        t as f32,
-                        &self.annotations,
-                        self.in_progress.as_ref(),
-                        self.active_text.as_ref(),
-                    );
-                    let raw = cropped.as_raw();
-                    for row in 0..(sh as usize) {
-                        let dy = (t as usize) + row;
-                        let dst_start = dy * (w as usize) + (l as usize);
-                        let dst_end = dst_start + (sw as usize);
-                        if dst_end <= copy_len {
-                            let src_start = row * (sw as usize) * 4;
-                            rgba_to_softbuffer(
-                                &raw[src_start..src_start + (sw as usize) * 4],
-                                &mut dst_u32[dst_start..dst_end],
-                            );
+                    let clamped = Selection { left: l, top: t, right: r, bottom: b };
+                    self.ensure_committed_cache(clamped);
+                    let cache = self.committed_cache.as_mut().unwrap();
+
+                    if self.in_progress.is_none() && self.active_text.is_none() {
+                        for row in 0..(sh as usize) {
+                            let dy = (t as usize) + row;
+                            let dst_start = dy * (w as usize) + (l as usize);
+                            let dst_end = dst_start + (sw as usize);
+                            if dst_end <= copy_len {
+                                let src_start = row * (sw as usize);
+                                dst_u32[dst_start..dst_end]
+                                    .copy_from_slice(&cache.u32_buf[src_start..src_start + (sw as usize)]);
+                            }
+                        }
+                    } else {
+                        cache.scratch.as_mut().copy_from_slice(cache.rgba.as_raw());
+                        render_annotations_onto_image(
+                            &mut cache.scratch,
+                            l as f32,
+                            t as f32,
+                            &[],
+                            self.in_progress.as_ref(),
+                            self.active_text.as_ref(),
+                        );
+                        let raw = cache.scratch.as_raw();
+                        for row in 0..(sh as usize) {
+                            let dy = (t as usize) + row;
+                            let dst_start = dy * (w as usize) + (l as usize);
+                            let dst_end = dst_start + (sw as usize);
+                            if dst_end <= copy_len {
+                                let src_start = row * (sw as usize) * 4;
+                                rgba_to_softbuffer(
+                                    &raw[src_start..src_start + (sw as usize) * 4],
+                                    &mut dst_u32[dst_start..dst_end],
+                                );
+                            }
                         }
                     }
                 }

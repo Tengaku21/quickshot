@@ -45,7 +45,6 @@ fn hotkey_recording_captures_combo_and_resets_on_escape() {
     assert!(!state.recording_hotkey);
     assert!(state.draft.hotkey.ctrl && state.draft.hotkey.shift);
 
-    // Escape while recording resets to default PrintScreen
     state.on_click(hx, hy);
     assert!(state.on_key_press(
         PhysicalKey::Code(KeyCode::Escape),
