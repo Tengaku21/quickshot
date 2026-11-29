@@ -1,4 +1,5 @@
 use ab_glyph::{Font, FontVec, PxScale, ScaleFont, point};
+use std::path::PathBuf;
 use std::sync::OnceLock;
 use tiny_skia::{Color, FillRule, Paint, Path, PathBuilder, PixmapMut, Rect, Stroke, Transform};
 
@@ -7,12 +8,12 @@ static SYSTEM_FONT: OnceLock<Option<FontVec>> = OnceLock::new();
 pub fn system_font() -> Option<&'static FontVec> {
     SYSTEM_FONT
         .get_or_init(|| {
-            for path in [
-                "C:\\Windows\\Fonts\\seguisb.ttf",
-                "C:\\Windows\\Fonts\\segoeui.ttf",
-                "C:\\Windows\\Fonts\\arial.ttf",
-            ] {
-                if let Ok(bytes) = std::fs::read(path) {
+            let windir = std::env::var_os("WINDIR")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from(r"C:\Windows"));
+            let fonts_dir = windir.join("Fonts");
+            for name in ["seguisb.ttf", "segoeui.ttf", "arial.ttf"] {
+                if let Ok(bytes) = std::fs::read(fonts_dir.join(name)) {
                     if let Ok(font) = FontVec::try_from_vec(bytes) {
                         return Some(font);
                     }
