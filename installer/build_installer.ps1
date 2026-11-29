@@ -4,8 +4,16 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $repoRoot
 
 try {
-    Write-Host "Building Quickshot (release)..." -ForegroundColor Cyan
-    cargo build --release
+    # Read version directly from [workspace.package] in Cargo.toml (single source of truth)
+    $cargoToml = Get-Content (Join-Path $repoRoot "Cargo.toml") -Raw
+    if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
+        $version = $Matches[1]
+    } else {
+        throw "Could not find version in Cargo.toml"
+    }
+
+    Write-Host "Building Quickshot v$version (release)..." -ForegroundColor Cyan
+    cargo build --release --workspace
 
     $iscc = Get-ChildItem -Path `
         "C:\Program Files\Inno Setup *\ISCC.exe", `
@@ -23,10 +31,10 @@ try {
         throw "Could not find ISCC.exe. Make sure Inno Setup is installed or add ISCC.exe to PATH."
     }
 
-    Write-Host "Compiling installer with $iscc..." -ForegroundColor Cyan
-    & $iscc (Join-Path $PSScriptRoot "quickshot.iss")
+    Write-Host "Compiling installer v$version with $iscc..." -ForegroundColor Cyan
+    & $iscc "/DMyAppVersion=$version" (Join-Path $PSScriptRoot "quickshot.iss")
 
-    Write-Host "Done! Installer created in dist\" -ForegroundColor Green
+    Write-Host "Done! Created dist\QuickshotSetup.exe (v$version)" -ForegroundColor Green
 } finally {
     Pop-Location
 }

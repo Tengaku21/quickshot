@@ -1,4 +1,7 @@
 #define MyAppName "Quickshot"
+#ifndef MyAppVersion
+  #define MyAppVersion "0.1.0"
+#endif
 #define MyAppPublisher "Quickshot"
 #define MyAppExeName "quickshot.exe"
 #define MyAppId "Quickshot.App"
@@ -6,6 +9,7 @@
 [Setup]
 AppId={{8E4C7A2D-5B91-4F3A-9C1E-6A8B2D4E1F90}
 AppName={#MyAppName}
+AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
