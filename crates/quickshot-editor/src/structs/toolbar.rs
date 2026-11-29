@@ -32,6 +32,7 @@ pub struct ToolbarLayout {
     pub bar_y: i32,
     pub bar_w: i32,
     pub bar_h: i32,
+    pub scale: f32,
     pub buttons: Vec<ButtonRect>,
 }
 

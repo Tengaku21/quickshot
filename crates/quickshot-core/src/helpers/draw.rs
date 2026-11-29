@@ -40,12 +40,27 @@ pub fn draw_box_pixmap(
     fill: Color,
     border: Color,
 ) {
+    draw_box_pixmap_with_border(pixmap, x, y, w, h, fill, border, 1.0);
+}
+
+pub fn draw_box_pixmap_with_border(
+    pixmap: &mut PixmapMut<'_>,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    fill: Color,
+    border: Color,
+    border_width: f32,
+) {
     fill_rect_pixmap(pixmap, x, y, w, h, fill);
-    if let Some(r) = Rect::from_xywh(x + 0.5, y + 0.5, w - 1.0, h - 1.0) {
+    let bw = border_width.max(1.0);
+    let half = bw * 0.5;
+    if let Some(r) = Rect::from_xywh(x + half, y + half, w - bw, h - bw) {
         let mut paint = Paint::default();
         paint.set_color(border);
         let stroke = Stroke {
-            width: 1.0,
+            width: bw,
             ..Default::default()
         };
         pixmap.stroke_path(

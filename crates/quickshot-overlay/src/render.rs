@@ -68,22 +68,51 @@ impl OverlaySession {
                 }
             }
 
-            fill_rect_u32(dst_u32, w, h, l, t, r - l, 2, BORDER_BLUE);
-            fill_rect_u32(dst_u32, w, h, l, b - 2, r - l, 2, BORDER_BLUE);
-            fill_rect_u32(dst_u32, w, h, l, t, 2, b - t, BORDER_BLUE);
-            fill_rect_u32(dst_u32, w, h, r - 2, t, 2, b - t, BORDER_BLUE);
+            let scale = self.screen.scale_factor_for_selection(sel);
+            let border = (2.0 * scale).round().max(2.0) as i32;
+            fill_rect_u32(dst_u32, w, h, l, t, r - l, border, BORDER_BLUE);
+            fill_rect_u32(dst_u32, w, h, l, b - border, r - l, border, BORDER_BLUE);
+            fill_rect_u32(dst_u32, w, h, l, t, border, b - t, BORDER_BLUE);
+            fill_rect_u32(dst_u32, w, h, r - border, t, border, b - t, BORDER_BLUE);
 
             if !matches!(self.drag_mode, DragMode::Creating { .. }) {
+                let outer_half = (5.0 * scale).round().max(5.0) as i32;
+                let inner_half = (3.0 * scale).round().max(3.0) as i32;
                 for (_, hx, hy) in sel.resize_handles() {
-                    fill_rect_u32(dst_u32, w, h, hx - 5, hy - 5, 10, 10, HANDLE_BLUE);
-                    fill_rect_u32(dst_u32, w, h, hx - 3, hy - 3, 6, 6, WHITE);
+                    fill_rect_u32(
+                        dst_u32,
+                        w,
+                        h,
+                        hx - outer_half,
+                        hy - outer_half,
+                        outer_half * 2,
+                        outer_half * 2,
+                        HANDLE_BLUE,
+                    );
+                    fill_rect_u32(
+                        dst_u32,
+                        w,
+                        h,
+                        hx - inner_half,
+                        hy - inner_half,
+                        inner_half * 2,
+                        inner_half * 2,
+                        WHITE,
+                    );
                 }
             }
 
             let badge = format!("{} × {}", sel.width(), sel.height());
-            let bx = sel.left.clamp(8, (w - 110).max(8));
-            let by = if sel.top >= 30 { sel.top - 26 } else { sel.top + 6 };
-            blit_pill_text(dst_u32, w, h, bx, by, &badge, 13.0);
+            let (badge_w, badge_h) = pill_text_size(&badge, 13.0, scale);
+            let margin = (8.0 * scale).round() as i32;
+            let badge_gap = (4.0 * scale).round() as i32;
+            let bx = sel.left.clamp(margin, (w - badge_w as i32 - margin).max(margin));
+            let by = if sel.top >= badge_h as i32 + badge_gap + margin / 2 {
+                sel.top - badge_h as i32 - badge_gap
+            } else {
+                sel.top + (6.0 * scale).round() as i32
+            };
+            blit_pill_text(dst_u32, w, h, bx, by, &badge, 13.0, scale);
 
             if let Some(tb) = self.toolbar() {
                 let can_undo = !self.annotations.is_empty() || self.active_text.is_some();
@@ -116,28 +145,52 @@ impl OverlaySession {
                     } else {
                         label
                     };
-                    let ty = if tb.bar_y + tb.bar_h + 26 < h {
-                        tb.bar_y + tb.bar_h + 4
+                    let (tip_w, tip_h) = pill_text_size(tooltip, 12.0, scale);
+                    let tip_gap = (4.0 * scale).round() as i32;
+                    let tx = tb.bar_x.clamp(margin, (w - tip_w as i32 - margin).max(margin));
+                    let ty = if tb.bar_y + tb.bar_h + tip_h as i32 + tip_gap < h {
+                        tb.bar_y + tb.bar_h + tip_gap
                     } else {
-                        tb.bar_y - 24
+                        tb.bar_y - tip_h as i32 - tip_gap
                     };
-                    blit_pill_text(dst_u32, w, h, tb.bar_x, ty, tooltip, 12.0);
+                    blit_pill_text(dst_u32, w, h, tx, ty, tooltip, 12.0, scale);
                 }
             }
         } else {
+            let scale = self.screen.primary_scale_factor();
             let hint = "Drag to select area  •  Esc to cancel";
-            let pw = (measure_text_width(hint, 13.5) + 24.0).ceil() as i32;
+            let (pw, _) = pill_text_size(hint, 13.5, scale);
             let p = self.screen.primary_rect;
-            let hx = p.left + (p.width() - pw) / 2;
-            let hy = p.top + 18;
-            blit_pill_text(dst_u32, w, h, hx, hy, hint, 13.5);
+            let hx = p.left + (p.width() - pw as i32) / 2;
+            let hy = p.top + (18.0 * scale).round() as i32;
+            blit_pill_text(dst_u32, w, h, hx, hy, hint, 13.5, scale);
         }
     }
 }
 
-fn blit_pill_text(dst_u32: &mut [u32], dst_w: i32, dst_h: i32, x: i32, y: i32, text: &str, size: f32) {
-    let pw = (measure_text_width(text, size) + 18.0).ceil().max(48.0) as u32;
-    let ph = (size + 10.0).ceil() as u32;
+fn pill_text_size(text: &str, size: f32, scale: f32) -> (u32, u32) {
+    let s = scale.max(1.0);
+    let scaled_size = size * s;
+    let pw = (measure_text_width(text, scaled_size) + 18.0 * s)
+        .ceil()
+        .max(48.0 * s) as u32;
+    let ph = (scaled_size + 10.0 * s).ceil() as u32;
+    (pw, ph)
+}
+
+fn blit_pill_text(
+    dst_u32: &mut [u32],
+    dst_w: i32,
+    dst_h: i32,
+    x: i32,
+    y: i32,
+    text: &str,
+    size: f32,
+    scale: f32,
+) {
+    let s = scale.max(1.0);
+    let scaled_size = size * s;
+    let (pw, ph) = pill_text_size(text, size, s);
     let Some(mut pm) = Pixmap::new(pw, ph) else {
         return;
     };
@@ -147,9 +200,19 @@ fn blit_pill_text(dst_u32: &mut [u32], dst_w: i32, dst_h: i32, x: i32, y: i32, t
         0.0,
         pw as f32,
         ph as f32,
-        5.0,
+        5.0 * s,
         Color::from_rgba8(24, 24, 30, 228),
     );
-    draw_text_rgba(pm.data_mut(), pw, ph, 9.0, 4.0, text, [248, 248, 252], size, false);
+    draw_text_rgba(
+        pm.data_mut(),
+        pw,
+        ph,
+        9.0 * s,
+        4.0 * s,
+        text,
+        [248, 248, 252],
+        scaled_size,
+        false,
+    );
     blit_premul_rgba_to_u32(dst_u32, dst_w, dst_h, x, y, pm.data(), pw as i32, ph as i32);
 }

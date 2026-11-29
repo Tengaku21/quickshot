@@ -90,6 +90,14 @@ impl OverlaySession {
         STROKE_WIDTHS[self.stroke_idx]
     }
 
+    pub fn ui_scale(&self) -> f32 {
+        if let Some(sel) = self.selection.filter(|s| s.is_valid()) {
+            self.screen.scale_factor_for_selection(sel)
+        } else {
+            self.screen.primary_scale_factor()
+        }
+    }
+
     pub fn toolbar(&self) -> Option<ToolbarLayout> {
         let sel = self.selection.filter(|s| s.is_valid())?;
         if matches!(self.drag_mode, DragMode::Creating { .. }) {
@@ -101,14 +109,16 @@ impl OverlaySession {
             sel.bottom,
             self.screen.width() as i32,
             self.screen.height() as i32,
+            self.screen.scale_factor_for_selection(sel),
         ))
     }
 
     pub fn hit_resize_handle(&self, x: i32, y: i32) -> Option<ResizeHandle> {
         let sel = self.selection.filter(|s| s.is_valid())?;
+        let hit_px = (HANDLE_HIT_PX as f32 * self.screen.scale_factor_for_selection(sel)).round() as i32;
         sel.resize_handles()
             .into_iter()
-            .find(|&(_, hx, hy)| (x - hx).abs() <= HANDLE_HIT_PX && (y - hy).abs() <= HANDLE_HIT_PX)
+            .find(|&(_, hx, hy)| (x - hx).abs() <= hit_px && (y - hy).abs() <= hit_px)
             .map(|(h, _, _)| h)
     }
 

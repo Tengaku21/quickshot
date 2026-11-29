@@ -10,7 +10,7 @@ use quickshot_core::structs::Config;
 use quickshot_overlay::OverlaySession;
 use quickshot_settings::{SETTINGS_HEIGHT, SETTINGS_WIDTH, SettingsEvent, SettingsState};
 use winit::application::ApplicationHandler;
-use winit::dpi::{PhysicalPosition, PhysicalSize};
+use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
 use winit::event::WindowEvent;
 use winit::event_loop::ActiveEventLoop;
 use winit::platform::windows::{CornerPreference, WindowAttributesExtWindows};
@@ -43,7 +43,7 @@ impl QuickshotApp {
             attrs,
             Some((ox, oy, w, h)),
             true,
-            |buf, _, _| session.render_into(buf),
+            |buf, _, _, _| session.render_into(buf),
         ) else {
             return;
         };
@@ -65,7 +65,7 @@ impl QuickshotApp {
         let mut attrs = Window::default_attributes()
             .with_title("Quickshot Settings")
             .with_resizable(false)
-            .with_inner_size(PhysicalSize::new(SETTINGS_WIDTH, SETTINGS_HEIGHT));
+            .with_inner_size(LogicalSize::new(SETTINGS_WIDTH, SETTINGS_HEIGHT));
         if let Some(icon) = create_window_icon() {
             attrs = attrs.with_window_icon(Some(icon));
         }
@@ -76,7 +76,7 @@ impl QuickshotApp {
             attrs,
             None,
             false,
-            |buf, w, h| state.render_into(buf, w, h),
+            |buf, w, h, scale| state.render_into(buf, w, h, scale),
         ) else {
             return;
         };

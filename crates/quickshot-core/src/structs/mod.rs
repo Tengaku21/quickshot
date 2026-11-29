@@ -4,4 +4,4 @@ pub mod screen;
 
 pub use annotation::{Annotation, COLOR_PALETTE, Tool};
 pub use config::{Config, HotkeySpec};
-pub use screen::{CapturedScreen, ResizeHandle, Selection};
+pub use screen::{CapturedScreen, MonitorInfo, ResizeHandle, Selection};

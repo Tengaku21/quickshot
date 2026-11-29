@@ -18,6 +18,9 @@ impl ToolbarLayout {
         let mut pm = pixmap.as_mut();
         let ox = self.bar_x as f32;
         let oy = self.bar_y as f32;
+        let s = self.scale;
+        let border_w = s.max(1.0);
+        let half_bw = border_w * 0.5;
 
         draw_rounded_rect(
             &mut pm,
@@ -25,18 +28,18 @@ impl ToolbarLayout {
             0.0,
             self.bar_w as f32,
             self.bar_h as f32,
-            8.0,
+            8.0 * s,
             Color::from_rgba8(28, 28, 34, 240),
         );
         stroke_rounded_rect(
             &mut pm,
-            0.5,
-            0.5,
-            self.bar_w as f32 - 1.0,
-            self.bar_h as f32 - 1.0,
-            8.0,
+            half_bw,
+            half_bw,
+            self.bar_w as f32 - border_w,
+            self.bar_h as f32 - border_w,
+            8.0 * s,
             Color::from_rgba8(85, 85, 98, 225),
-            1.0,
+            border_w,
         );
 
         for btn in &self.buttons {
@@ -50,11 +53,15 @@ impl ToolbarLayout {
                     let c = COLOR_PALETTE[idx];
                     let cx = bx + btn.w as f32 * 0.5;
                     let cy = by + btn.h as f32 * 0.5;
-                    let r = if idx == active_color_idx { 6.5 } else { 5.2 };
+                    let r = (if idx == active_color_idx { 6.5 } else { 5.2 }) * s;
                     if let Some(ring) = PathBuilder::from_circle(
                         cx,
                         cy,
-                        if idx == active_color_idx || is_hover { r + 2.0 } else { r + 1.0 },
+                        if idx == active_color_idx || is_hover {
+                            r + 2.0 * s
+                        } else {
+                            r + 1.0 * s
+                        },
                     ) {
                         let mut p = Paint::default();
                         p.set_color(if idx == active_color_idx || is_hover {
@@ -80,7 +87,7 @@ impl ToolbarLayout {
                             by,
                             btn.w as f32,
                             btn.h as f32,
-                            5.0,
+                            5.0 * s,
                             Color::from_rgba8(59, 130, 246, 230),
                         );
                     } else if is_hover {
@@ -89,7 +96,7 @@ impl ToolbarLayout {
                             ToolbarAction::Cancel => Color::from_rgba8(239, 68, 68, 190),
                             _ => Color::from_rgba8(68, 68, 80, 230),
                         };
-                        draw_rounded_rect(&mut pm, bx, by, btn.w as f32, btn.h as f32, 5.0, bg);
+                        draw_rounded_rect(&mut pm, bx, by, btn.w as f32, btn.h as f32, 5.0 * s, bg);
                     }
 
                     let alpha = if btn.action == ToolbarAction::Undo && !can_undo { 90 } else { 245 };
@@ -98,7 +105,7 @@ impl ToolbarLayout {
                         ToolbarAction::Cancel => Color::from_rgba8(252, 165, 165, alpha),
                         _ => Color::from_rgba8(240, 240, 246, alpha),
                     };
-                    draw_button_icon(&mut pm, btn, ox, oy, icon_color, stroke_idx, rect_filled);
+                    draw_button_icon(&mut pm, btn, ox, oy, icon_color, stroke_idx, rect_filled, s);
                 }
             }
         }
