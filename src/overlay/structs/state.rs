@@ -21,6 +21,8 @@ pub enum DragMode {
     Creating {
         anchor_x: i32,
         anchor_y: i32,
+        prev: Option<Selection>,
+        dragged: bool,
     },
     Moving {
         start_x: i32,

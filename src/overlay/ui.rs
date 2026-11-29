@@ -37,7 +37,7 @@ impl OverlaySession {
         }
 
         if self.selection.is_none() {
-            self.drag_mode = DragMode::Creating { anchor_x: x, anchor_y: y };
+            self.drag_mode = DragMode::Creating { anchor_x: x, anchor_y: y, prev: None, dragged: false };
             self.selection = Some(Selection::normalized(x, y, x, y));
             return false;
         }
@@ -79,20 +79,23 @@ impl OverlaySession {
             }
         }
 
-        self.annotations.clear();
-        self.annotations_rev += 1;
-        self.active_text = None;
-        self.drag_mode = DragMode::Creating { anchor_x: x, anchor_y: y };
-        self.selection = Some(Selection::normalized(x, y, x, y));
+        let prev = self.selection;
+        self.drag_mode = DragMode::Creating { anchor_x: x, anchor_y: y, prev, dragged: false };
         false
     }
 
     pub fn on_mouse_move(&mut self, x: i32, y: i32) -> bool {
         let (max_w, max_h) = (self.screen.width() as i32, self.screen.height() as i32);
         match self.drag_mode {
-            DragMode::Creating { anchor_x, anchor_y } => {
-                self.selection = Some(Selection::normalized(anchor_x, anchor_y, x.clamp(0, max_w), y.clamp(0, max_h)));
-                true
+            DragMode::Creating { anchor_x, anchor_y, prev, ref mut dragged } => {
+                let next = Selection::normalized(anchor_x, anchor_y, x.clamp(0, max_w), y.clamp(0, max_h));
+                if prev.is_none() || *dragged || next.is_valid() {
+                    *dragged = true;
+                    self.selection = Some(next);
+                    true
+                } else {
+                    false
+                }
             }
             DragMode::Moving { start_x, start_y, orig } => {
                 self.selection = Some(orig.moved_clamped(x - start_x, y - start_y, max_w, max_h));
@@ -132,6 +135,16 @@ impl OverlaySession {
             if let Some(ann) = self.in_progress.take() {
                 self.annotations.push(ann);
                 self.annotations_rev += 1;
+            }
+        } else if let DragMode::Creating { prev, dragged, .. } = self.drag_mode {
+            if dragged && self.selection.is_some_and(|s| s.is_valid()) {
+                if prev.is_some() {
+                    self.annotations.clear();
+                    self.annotations_rev += 1;
+                    self.active_text = None;
+                }
+            } else {
+                self.selection = prev;
             }
         }
         if self.selection.is_some_and(|s| !s.is_valid()) {

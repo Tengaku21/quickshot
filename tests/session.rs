@@ -100,3 +100,35 @@ fn committed_annotation_cache_reuses_and_invalidates_on_change() {
     let rev2 = session.committed_cache.as_ref().unwrap().rev;
     assert!(rev2 > rev1);
 }
+
+#[test]
+fn clicking_outside_selection_preserves_annotations_until_new_drag() {
+    let mut session = test_session(800, 600, 1.0);
+    session.on_left_down(100, 100);
+    session.on_mouse_move(300, 300);
+    session.on_left_up();
+
+    session.active_tool = Tool::Pen;
+    session.on_left_down(150, 150);
+    session.on_mouse_move(200, 200);
+    session.on_left_up();
+    assert_eq!(session.annotations.len(), 1);
+
+    session.active_tool = Tool::Select;
+    session.on_left_down(500, 500);
+    session.on_left_up();
+    assert_eq!(
+        session.selection,
+        Some(Selection { left: 100, top: 100, right: 300, bottom: 300 })
+    );
+    assert_eq!(session.annotations.len(), 1);
+
+    session.on_left_down(400, 400);
+    session.on_mouse_move(600, 550);
+    session.on_left_up();
+    assert_eq!(
+        session.selection,
+        Some(Selection { left: 400, top: 400, right: 600, bottom: 550 })
+    );
+    assert!(session.annotations.is_empty());
+}
