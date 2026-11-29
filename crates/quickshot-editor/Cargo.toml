@@ -1,9 +1,0 @@
-[package]
-name = "quickshot-editor"
-version.workspace = true
-edition.workspace = true
-
-[dependencies]
-image.workspace = true
-quickshot-core = { path = "../quickshot-core" }
-tiny-skia.workspace = true

@@ -60,7 +60,7 @@ git clone https://github.com/Tengaku21/quickshot.git
 cd quickshot
 
 # Build optimized release executable
-cargo build --release --workspace
+cargo build --release
 ```
 
 The standalone executable will be at:
@@ -83,18 +83,19 @@ During installation you can opt into starting Quickshot with Windows, which regi
 
 ## Project Structure
 
-The project is organized as a modular 6-crate Cargo workspace:
-
 ```text
-crates/
-├── quickshot-core      # Shared structs, config storage, hotkey & 2D drawing helpers
-├── quickshot-capture   # Multi-monitor capture, PNG export, clipboard, Explorer & toast notifications
-├── quickshot-editor    # Annotation rendering (vector, blur, text) & floating icon toolbar
-├── quickshot-overlay   # Frozen-screen selection, resize, annotation input & fast blitting
-├── quickshot-settings  # Lightweight Settings window & hotkey recorder
-└── quickshot-app       # Final binary: system tray, global hotkey & winit/softbuffer event loop
-assets/                 # App icon (PNG & multi-size Windows ICO)
-installer/              # Inno Setup script & installer build helper
+src/
+├── main.rs         # Thin binary entry point
+├── lib.rs          # Crate root exporting internal modules
+├── app/            # System tray, global hotkey & winit/softbuffer event loop
+├── capture/        # Multi-monitor capture, PNG export, clipboard, Explorer & toast notifications
+├── core/           # Shared structs, config storage, hotkey & 2D drawing helpers
+├── editor/         # Annotation rendering (vector, blur, text) & floating icon toolbar
+├── overlay/        # Frozen-screen selection, resize, annotation input & fast blitting
+└── settings/       # Lightweight Settings window & hotkey recorder
+tests/              # Integration tests covering selection, config, toolbar, annotations, overlay & settings
+assets/             # App icon (PNG & multi-size Windows ICO)
+installer/          # Inno Setup script & installer build helper
 ```
 
 ## License

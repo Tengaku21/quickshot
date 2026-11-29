@@ -2659,79 +2659,28 @@ dependencies = [
 ]
 
 [[package]]
-name = "quickshot-app"
-version = "0.1.0"
-dependencies = [
- "global-hotkey",
- "image 0.25.10",
- "quickshot-capture",
- "quickshot-core",
- "quickshot-overlay",
- "quickshot-settings",
- "single-instance",
- "softbuffer",
- "tray-icon",
- "winit",
- "winresource",
-]
-
-[[package]]
-name = "quickshot-capture"
-version = "0.1.0"
-dependencies = [
- "arboard",
- "chrono",
- "image 0.25.10",
- "open",
- "quickshot-core",
- "tauri-winrt-notification",
- "winreg",
- "xcap",
-]
-
-[[package]]
-name = "quickshot-core"
-version = "0.1.0"
+name = "quickshot"
+version = "0.1.1"
 dependencies = [
  "ab_glyph",
+ "arboard",
+ "chrono",
  "directories",
  "global-hotkey",
  "image 0.25.10",
+ "open",
+ "rfd",
  "serde",
+ "single-instance",
+ "softbuffer",
+ "tauri-winrt-notification",
  "tiny-skia",
  "toml 0.8.2",
-]
-
-[[package]]
-name = "quickshot-editor"
-version = "0.1.0"
-dependencies = [
- "image 0.25.10",
- "quickshot-core",
- "tiny-skia",
-]
-
-[[package]]
-name = "quickshot-overlay"
-version = "0.1.0"
-dependencies = [
- "image 0.25.10",
- "quickshot-capture",
- "quickshot-core",
- "quickshot-editor",
- "tiny-skia",
+ "tray-icon",
  "winit",
-]
-
-[[package]]
-name = "quickshot-settings"
-version = "0.1.0"
-dependencies = [
- "quickshot-capture",
- "quickshot-core",
- "rfd",
- "tiny-skia",
- "winit",
+ "winreg",
+ "winresource",
+ "xcap",
 ]
 
 [[package]]

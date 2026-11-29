@@ -5,7 +5,7 @@ Push-Location $repoRoot
 
 try {
     Write-Host "Building Quickshot (release)..." -ForegroundColor Cyan
-    cargo build --release --workspace
+    cargo build --release
 
     $iscc = Get-ChildItem -Path `
         "C:\Program Files\Inno Setup *\ISCC.exe", `

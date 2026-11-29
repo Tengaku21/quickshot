@@ -1,19 +1,9 @@
-[workspace]
-resolver = "2"
-members = [
-    "crates/quickshot-core",
-    "crates/quickshot-capture",
-    "crates/quickshot-editor",
-    "crates/quickshot-overlay",
-    "crates/quickshot-settings",
-    "crates/quickshot-app",
-]
-
-[workspace.package]
-version = "0.1.0"
+[package]
+name = "quickshot"
+version = "0.1.1"
 edition = "2024"
 
-[workspace.dependencies]
+[dependencies]
 ab_glyph = "0.2"
 arboard = "3"
 chrono = "0.4"
@@ -33,6 +23,9 @@ winit = "0.30"
 winreg = "0.55"
 xcap = "0.4"
 
+[build-dependencies]
+winresource = "0.1"
+
 [profile.release]
 lto = true
 codegen-units = 1
@@ -41,15 +34,6 @@ panic = "abort"
 opt-level = "s"
 
 [profile.release.package.tiny-skia]
-opt-level = 3
-
-[profile.release.package.quickshot-core]
-opt-level = 3
-
-[profile.release.package.quickshot-overlay]
-opt-level = 3
-
-[profile.release.package.quickshot-capture]
 opt-level = 3
 
 [profile.release.package.xcap]
