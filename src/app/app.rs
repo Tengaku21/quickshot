@@ -91,13 +91,14 @@ impl QuickshotApp {
 
     fn apply_saved_config(&mut self, new_cfg: Config) -> Result<(), String> {
         let new_hk = to_global_hotkey(&new_cfg.hotkey)?;
-        if let Some(old_hk) = self.current_hotkey.take() {
-            let _ = self.hotkey_manager.unregister(old_hk);
+        if self.current_hotkey != Some(new_hk) {
+            self.hotkey_manager
+                .register(new_hk)
+                .map_err(|e| format!("Could not register hotkey: {e}"))?;
+            if let Some(old_hk) = self.current_hotkey.replace(new_hk) {
+                let _ = self.hotkey_manager.unregister(old_hk);
+            }
         }
-        self.hotkey_manager
-            .register(new_hk)
-            .map_err(|e| format!("Could not register hotkey: {e}"))?;
-        self.current_hotkey = Some(new_hk);
 
         let _ = save_config(&new_cfg);
         let _ = self.tray.icon.set_tooltip(Some(format!(

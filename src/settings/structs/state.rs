@@ -1,8 +1,5 @@
-use crate::settings::structs::ControlId;
 use crate::core::structs::Config;
-
-pub const SETTINGS_WIDTH: u32 = 480;
-pub const SETTINGS_HEIGHT: u32 = 232;
+use crate::settings::structs::ControlId;
 
 pub enum SettingsEvent {
     Saved(Config),

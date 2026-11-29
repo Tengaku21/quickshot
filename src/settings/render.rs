@@ -1,8 +1,11 @@
-use crate::settings::structs::{CONTROLS, ControlId, SettingsState};
 use crate::core::helpers::draw::{
     draw_box_pixmap_with_border, draw_text_rgba, fill_rect_pixmap, measure_text_width,
     rgba_to_softbuffer,
 };
+use crate::settings::structs::controls::{
+    AUTO_COPY_ROW, CHECKBOX_SIZE, FOLDER_BOX, HOTKEY_BOX, PAD_X, SEPARATOR, TITLE_Y,
+};
+use crate::settings::structs::{CONTROLS, ControlId, SettingsState};
 use tiny_skia::{Color, LineCap, LineJoin, Paint, PathBuilder, PixmapMut, Stroke, Transform};
 
 impl SettingsState {
@@ -10,11 +13,7 @@ impl SettingsState {
         if width == 0 || height == 0 {
             return;
         }
-        let s = if scale.is_finite() {
-            scale.clamp(1.0, 4.0)
-        } else {
-            1.0
-        };
+        let s = if scale.is_finite() { scale.clamp(1.0, 4.0) } else { 1.0 };
         let bw = s.max(1.0);
         let w = width;
         let h = height;
@@ -32,36 +31,12 @@ impl SettingsState {
         }
 
         if let Some(mut pixmap) = PixmapMut::from_bytes(&mut rgba, w, h) {
-            let hk_hover = self.hovered == Some(ControlId::HotkeyBox);
             draw_box_pixmap_with_border(
                 &mut pixmap,
-                150.0 * s,
-                56.0 * s,
-                310.0 * s,
-                30.0 * s,
-                if self.recording_hotkey {
-                    Color::from_rgba8(32, 42, 62, 255)
-                } else if hk_hover {
-                    Color::from_rgba8(42, 42, 52, 255)
-                } else {
-                    Color::from_rgba8(32, 32, 40, 255)
-                },
-                if self.recording_hotkey {
-                    Color::from_rgba8(59, 130, 246, 255)
-                } else if hk_hover {
-                    Color::from_rgba8(110, 110, 128, 255)
-                } else {
-                    Color::from_rgba8(72, 72, 86, 255)
-                },
-                bw,
-            );
-
-            draw_box_pixmap_with_border(
-                &mut pixmap,
-                150.0 * s,
-                98.0 * s,
-                218.0 * s,
-                30.0 * s,
+                FOLDER_BOX.x as f32 * s,
+                FOLDER_BOX.y as f32 * s,
+                FOLDER_BOX.w as f32 * s,
+                FOLDER_BOX.h as f32 * s,
                 Color::from_rgba8(32, 32, 40, 255),
                 Color::from_rgba8(72, 72, 86, 255),
                 bw,
@@ -69,43 +44,54 @@ impl SettingsState {
 
             fill_rect_pixmap(
                 &mut pixmap,
-                20.0 * s,
-                176.0 * s,
-                440.0 * s,
-                bw.round().max(1.0),
+                SEPARATOR.x as f32 * s,
+                SEPARATOR.y as f32 * s,
+                SEPARATOR.w as f32 * s,
+                (SEPARATOR.h as f32 * s).round().max(1.0),
                 Color::from_rgba8(50, 50, 62, 255),
             );
 
             for c in CONTROLS {
+                let hovered = self.hovered == Some(c.id);
                 match c.id {
-                    ControlId::HotkeyBox => {}
                     ControlId::ToggleAutoCopy => {
-                        draw_checkbox(
+                        let cb_y = c.y as f32 + (c.h - CHECKBOX_SIZE) as f32 * 0.5;
+                        draw_checkbox(&mut pixmap, c.x as f32 * s, cb_y * s, s, self.draft.auto_copy_on_save, hovered);
+                    }
+                    ControlId::HotkeyBox => {
+                        let bg = if self.recording_hotkey {
+                            Color::from_rgba8(32, 42, 62, 255)
+                        } else if hovered {
+                            Color::from_rgba8(42, 42, 52, 255)
+                        } else {
+                            Color::from_rgba8(32, 32, 40, 255)
+                        };
+                        let border = if self.recording_hotkey {
+                            Color::from_rgba8(59, 130, 246, 255)
+                        } else if hovered {
+                            Color::from_rgba8(110, 110, 128, 255)
+                        } else {
+                            Color::from_rgba8(72, 72, 86, 255)
+                        };
+                        draw_box_pixmap_with_border(
                             &mut pixmap,
                             c.x as f32 * s,
-                            (c.y as f32 + 4.0) * s,
-                            s,
-                            self.draft.auto_copy_on_save,
-                            self.hovered == Some(ControlId::ToggleAutoCopy),
+                            c.y as f32 * s,
+                            c.w as f32 * s,
+                            c.h as f32 * s,
+                            bg,
+                            border,
+                            bw,
                         );
                     }
                     _ => {
-                        let hovered = self.hovered == Some(c.id);
                         let (bg, border) = match c.id {
                             ControlId::Save => (
-                                if hovered {
-                                    Color::from_rgba8(37, 99, 235, 255)
-                                } else {
-                                    Color::from_rgba8(59, 130, 246, 255)
-                                },
+                                if hovered { Color::from_rgba8(37, 99, 235, 255) } else { Color::from_rgba8(59, 130, 246, 255) },
                                 Color::from_rgba8(96, 165, 250, 255),
                             ),
                             _ => (
-                                if hovered {
-                                    Color::from_rgba8(58, 58, 70, 255)
-                                } else {
-                                    Color::from_rgba8(40, 40, 50, 255)
-                                },
+                                if hovered { Color::from_rgba8(58, 58, 70, 255) } else { Color::from_rgba8(40, 40, 50, 255) },
                                 Color::from_rgba8(82, 82, 98, 255),
                             ),
                         };
@@ -124,77 +110,28 @@ impl SettingsState {
             }
         }
 
-        draw_text_rgba(
-            &mut rgba,
-            w,
-            h,
-            20.0 * s,
-            16.0 * s,
-            "Quickshot Settings",
-            [245, 245, 250],
-            19.0 * s,
-            false,
-        );
-        draw_text_rgba(
-            &mut rgba,
-            w,
-            h,
-            20.0 * s,
-            63.0 * s,
-            "Screenshot Hotkey:",
-            [200, 200, 212],
-            14.0 * s,
-            false,
-        );
-        draw_text_rgba(
-            &mut rgba,
-            w,
-            h,
-            20.0 * s,
-            105.0 * s,
-            "Save Folder:",
-            [200, 200, 212],
-            14.0 * s,
-            false,
-        );
+        let pad_x = PAD_X as f32 * s;
+        draw_text_rgba(&mut rgba, w, h, pad_x, TITLE_Y as f32 * s, "Quickshot Settings", [245, 245, 250], 19.0 * s, false);
+        draw_text_rgba(&mut rgba, w, h, pad_x, (HOTKEY_BOX.y as f32 + 7.0) * s, "Screenshot Hotkey:", [200, 200, 212], 14.0 * s, false);
+        draw_text_rgba(&mut rgba, w, h, pad_x, (FOLDER_BOX.y as f32 + 7.0) * s, "Save Folder:", [200, 200, 212], 14.0 * s, false);
 
         let (hk_txt, hk_col) = if self.recording_hotkey {
             ("Press key... (Esc = default)".to_string(), [147, 197, 253])
         } else {
             (self.draft.hotkey.display(), [255, 255, 255])
         };
-        draw_text_rgba(
-            &mut rgba,
-            w,
-            h,
-            160.0 * s,
-            63.0 * s,
-            &hk_txt,
-            hk_col,
-            14.0 * s,
-            false,
-        );
+        draw_text_rgba(&mut rgba, w, h, (HOTKEY_BOX.x as f32 + 10.0) * s, (HOTKEY_BOX.y as f32 + 7.0) * s, &hk_txt, hk_col, 14.0 * s, false);
 
         let dir_str = self.draft.save_dir.to_string_lossy();
-        let fitted_dir = fit_path_to_width(&dir_str, 13.0 * s, 200.0 * s);
-        draw_text_rgba(
-            &mut rgba,
-            w,
-            h,
-            158.0 * s,
-            106.0 * s,
-            &fitted_dir,
-            [230, 230, 240],
-            13.0 * s,
-            false,
-        );
+        let fitted_dir = fit_path_to_width(&dir_str, 13.0 * s, (FOLDER_BOX.w as f32 - 18.0) * s);
+        draw_text_rgba(&mut rgba, w, h, (FOLDER_BOX.x as f32 + 8.0) * s, (FOLDER_BOX.y as f32 + 8.0) * s, &fitted_dir, [230, 230, 240], 13.0 * s, false);
 
         draw_text_rgba(
             &mut rgba,
             w,
             h,
-            44.0 * s,
-            147.0 * s,
+            (AUTO_COPY_ROW.x + CHECKBOX_SIZE + 8) as f32 * s,
+            (AUTO_COPY_ROW.y as f32 + 3.0) * s,
             "Copy screenshot to clipboard automatically when saving",
             [225, 225, 235],
             13.5 * s,
@@ -202,17 +139,7 @@ impl SettingsState {
         );
 
         if let Some(ref err) = self.status_error {
-            draw_text_rgba(
-                &mut rgba,
-                w,
-                h,
-                20.0 * s,
-                165.0 * s,
-                err,
-                [239, 68, 68],
-                12.0 * s,
-                false,
-            );
+            draw_text_rgba(&mut rgba, w, h, pad_x, (SEPARATOR.y as f32 - 11.0) * s, err, [239, 68, 68], 12.0 * s, false);
         }
 
         let btn_font = 13.5 * s;
@@ -227,17 +154,7 @@ impl SettingsState {
             let tw = measure_text_width(label, btn_font);
             let tx = c.x as f32 * s + (c.w as f32 * s - tw) * 0.5;
             let ty = (c.y as f32 + 7.0) * s;
-            draw_text_rgba(
-                &mut rgba,
-                w,
-                h,
-                tx,
-                ty,
-                label,
-                [245, 245, 250],
-                btn_font,
-                false,
-            );
+            draw_text_rgba(&mut rgba, w, h, tx, ty, label, [245, 245, 250], btn_font, false);
         }
 
         rgba_to_softbuffer(&rgba, &mut dst_u32[..pixel_count]);
@@ -266,16 +183,8 @@ fn draw_checkbox(
     } else {
         Color::from_rgba8(90, 90, 108, 255)
     };
-    draw_box_pixmap_with_border(
-        pixmap,
-        x,
-        y,
-        16.0 * scale,
-        16.0 * scale,
-        fill,
-        border,
-        scale.max(1.0),
-    );
+    let size = CHECKBOX_SIZE as f32 * scale;
+    draw_box_pixmap_with_border(pixmap, x, y, size, size, fill, border, scale.max(1.0));
 
     if checked {
         let mut pb = PathBuilder::new();

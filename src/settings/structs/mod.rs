@@ -1,5 +1,5 @@
 pub mod controls;
 pub mod state;
 
-pub use controls::{CONTROLS, ControlId, HitBox};
-pub use state::{SETTINGS_HEIGHT, SETTINGS_WIDTH, SettingsEvent, SettingsState};
+pub use controls::{CONTROLS, ControlId, HitBox, SETTINGS_HEIGHT, SETTINGS_WIDTH};
+pub use state::{SettingsEvent, SettingsState};
